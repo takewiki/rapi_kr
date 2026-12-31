@@ -364,6 +364,70 @@ where FProductionOrderNo='",FProductionOrderNo,"'")
 }
 
 
+
+
+# 查询排产任务-----------
+#* @post api/SchedulingTask/read
+#' 查询排产任务
+#'
+#' @param FTokenErp KR_DMS数据库Token
+#' @param FProductionOrderNo 生产订单号
+#'
+#' @return 返回排产任务信息
+#' @export
+#'
+#' @examples
+#' rds_u8api_SchedulingTask_read()
+rds_u8api_SchedulingTask_read<- function(FTokenErp,FProductionOrderNo='MO261110260')
+{
+  sql_token <- paste0("SELECT 
+  count(1) as FCount
+  FROM [t_sec_key]
+  where FToken ='",FTokenErp,"'")
+  conn_token = tsda::odbc_conn_createFromConfigFile(config_file = config_token)
+  data_token = tsda::odbc_select(conn_token,sql_token)
+  ncount_token = data_token$FCount
+  if(ncount_token){
+    #token check pass
+    sql <- paste0("
+   select FProductionOrderNo	,
+FOperationName	,
+FPlanDate	,
+FShiftCode	,
+FShiftQuantity	,
+FEquipmentCode	,
+FTeamCode	,
+FWorkerCode	,
+FSetupTechnicianCode	,
+FSetupPlannedStartAt	,
+FSetupPlannedEndAt	,
+FToolingCodes	,
+FMoldCode	,
+FFirstInspectionEnabled	,
+FPatrolInspectionEnabled	,
+FPatrolInspectionIntervalMinutes	,
+FFinalInspectionEnabled	
+ from rds_src_t_SchedulingTask
+where FProductionOrderNo='",FProductionOrderNo,"'")
+    conn = tsda::odbc_conn_createFromConfigFile(config_file = config_erp)
+    data = tsda::odbc_select(conn,sql)
+    ncount = nrow(data)
+    if(ncount){
+      res = list(status=TRUE,data=data,message='查询正常',code=200)
+    }else{
+      res = list(status=FALSE,data='',message='没有查到数据',code=100)
+    }
+    
+  }else{
+    # token check failed
+    res = list(status=FALSE,data='',message='没有查到ERP数据库Token,请检查',code=100)
+  }
+  
+  
+  return(res)
+}
+
+
 #* @post api/sec/readme
 #' API作者说明
 #'
